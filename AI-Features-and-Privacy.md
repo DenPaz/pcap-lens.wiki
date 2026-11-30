@@ -35,6 +35,9 @@ the file in words doesn't.
 | `pcap_overview`                                               | Totals, busiest interval, top addresses, protocols, services, HTTP, DNS, TLS                          | `allowCaptureStatistics` |
 | `pcap_count`, `pcap_stats`, `pcap_capture_info`               | Counts for a filter; conversations, endpoints, hierarchy, expert, I/O; properties                     | `allowCaptureStatistics` |
 | `pcap_tcp_stream`, `pcap_compare`                             | One connection's health; changes against a baseline capture                                           | `allowCaptureStatistics` |
+| `pcap_voip_calls`, `pcap_rtp_stream`                          | Calls with state, timings, MOS and problems, or one call's flow; a stream's loss and jitter over time | `allowCaptureStatistics` |
+| `pcap_sequence_check`                                         | Missing, duplicated, late and restarted sequence numbers per stream (e.g. per GTP tunnel)             | `allowCaptureStatistics` |
+| `pcap_export_objects`, `pcap_credentials`                     | Files carried (sizes, types, packets) and clear-text logins (protocols, packets)                      | `allowCaptureStatistics` |
 | `pcap_list_packets`, `pcap_sessions`, `pcap_packet_details`   | Packet rows (20), HTTP/DNS/TLS sessions (30), dissection trees (4, no bytes)                          | `allowPacketData`        |
 | `pcap_field_search`, `pcap_apply_filter`, `pcap_go_to_packet` | Field names; acting on the viewer after you confirm                                                   | nothing                  |
 
@@ -50,11 +53,15 @@ the file in words doesn't.
 - **Ask Copilot About Selected Packets…** (row menu) and **Ask Copilot** in
   the Expert Information, TCP Stream Graph and VoIP panels.
 
-These open Copilot Chat with the `@pcap` participant (`/summary`, `/triage`,
-`/compare`, `/explain`, `/anomaly`), or write the answer to a Markdown editor
-when chat isn't available. Set `pcapViewer.ai.askIn` to `agent` to have them
-ask the PCAP Lens agent instead; VS Code's newer chat engine runs agents but
-no chat participants.
+These open Copilot Chat in the PCAP Lens agent with a request that names the
+capture and the tools to use (`#pcapTriage`, `#pcapCompare`…), since VS Code's
+newer chat engine runs agents but no chat participants. Set
+`pcapViewer.ai.askIn` to `pcap` to have them open it with the `@pcap`
+participant instead (`/summary`, `/triage`, `/compare`, `/explain`,
+`/anomaly`), which Copilot's Local harness runs until VS Code removes it in
+2027-02. A VS Code without language model tools asks `@pcap`, and so does a
+comparison with a capture the tools may not read; when chat isn't available,
+the answer goes to a Markdown editor.
 
 ## What is sent, and the settings
 
@@ -63,6 +70,8 @@ no chat participants.
 | Filter, capture filter and Lua help                            | Your description, the current filter, protocol and field names                                     | `ai.enabled`             |
 | Triage, summary, compare, `/anomaly`                           | Capture properties, counts, top conversations and endpoints, expert entries (capped)               | `allowCaptureStatistics` |
 | Tools: count, stats, triage, overview, TCP stream, compare     | Filters and counts, statistics tables (25 rows), overview top 10s, a stream's health, a comparison | `allowCaptureStatistics` |
+| Tools: VoIP calls, RTP stream, sequence check, files, logins   | Calls and streams (25), loss and jitter, sequence problems, file sizes and types, login packets    | `allowCaptureStatistics` |
+| In those: DTMF digits, file names, user names, text key values | Only with packet data allowed; passwords never                                                     | `allowPacketData`        |
 | Explain packets; tools: list packets, sessions, packet details | Up to 8 packets' rows and trees (tools: 20 rows, 30 sessions, 4 trees, no bytes)                   | `allowPacketData`        |
 | Packet bytes in explanations                                   | Up to 256 bytes per packet                                                                         | `allowPacketBytes`       |
 
